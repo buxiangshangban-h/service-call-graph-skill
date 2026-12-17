@@ -41,7 +41,7 @@ python3 skills/service-call-graph/scripts/service_graph.py build --config skills
 ### Install as a Claude Code plugin
 
 ```text
-/plugin marketplace add buxiangshangban-h/<repo>
+/plugin marketplace add buxiangshangban-h/service-call-graph-skill
 /plugin install service-call-graph@service-call-graph-marketplace
 ```
 
