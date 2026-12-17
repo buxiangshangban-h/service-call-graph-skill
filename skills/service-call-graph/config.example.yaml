@@ -1,0 +1,61 @@
+# Service Call Graph configuration
+title: "Service Call Graph"
+subtitle: "只读解析入口路由与代码依赖 · 未访问集群或生产环境"
+scope_label: "生产环境"        # 页面角标/范围标签，可留空
+group_label: "业务域"          # 分组列标题
+discovery_label: "服务发现"    # 服务发现方式显示名（例如 Nacos）
+default_group: "default"
+output: "./out"
+
+routes:
+  # 支持 Traefik IngressRoute / Kubernetes Ingress / Gateway API HTTPRoute / APISIX ApisixRoute
+  include:
+    - "k8s/**/prod/**/*.yaml"
+  strip_service_suffixes: ["-svc"]
+  default_path: "/"
+  env_from_path: true
+  # 可选：解析模板变量 ${VAR} / {{ VAR }}
+  variables: {}
+
+repos:
+  # 方式 A：自动扫描 root 下一级目录作为服务仓库（每目录一个服务）
+  root: "./repos"
+  # 方式 B：显式列表（优先于 root）
+  # list:
+  #   - path: "./repos/order-service"
+  #     name: order-service
+  #     service: order-service
+  #     group: 订单业务域
+  groups: {}                   # 可选：服务名 -> 分组
+  exclude: ["node_modules", ".git", "vendor", "dist", "build", "target", ".venv", "__pycache__"]
+
+services:
+  aliases: {}                  # 原始名称/服务名 -> 规范服务名
+
+filters:
+  # 过滤非生产/无效 URL（按 host 匹配），如 dev/test/pre/localhost
+  ignore_host_regex:
+    - "^(dev|test|pre|staging|uat)[.-]"
+    - "^localhost$"
+    - "^127\\.0\\.0\\.1$"
+  # 过滤不需要的路径（按相对路径正则），如 test fixtures
+  ignore_path_regex: []
+
+# 可选：从注册中心读取配置，解析 Feign url 变量 / 提取配置里的 URL
+# registry:
+#   type: nacos
+#   server: "http://nacos.example.com:8848"
+#   group: "DEFAULT_GROUP"
+#   namespaces: { prod: "namespace-id-or-empty" }
+#   data_id_patterns: ["{app}", "{app}.yml", "{app}.yaml"]
+#   auth: { username: "", password: "", access_token: "" }
+#   timeout: 8
+
+# 可选：导入运行时拓扑（APM/服务网格）的边，JSON 列表或 {"edges":[...]}
+# 每项: {"source": "a", "target": "b", "via": "runtime", "detail": "trace", "where": "..."}
+runtime:
+  file: ""
+
+# 展示文案（可选）
+notes: []
+limitations: []

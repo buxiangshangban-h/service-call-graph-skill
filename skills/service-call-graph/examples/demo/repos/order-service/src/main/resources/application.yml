@@ -1,0 +1,2 @@
+service:
+  payment: https://internal-api.example.com/pay

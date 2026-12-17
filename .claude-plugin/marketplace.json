@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "service-call-graph-marketplace",
+  "description": "Single-plugin marketplace for service-call-graph",
+  "owner": {
+    "name": "huanghaitao"
+  },
+  "plugins": [
+    {
+      "name": "service-call-graph",
+      "description": "Build an interactive microservice call graph from entry routes, repository source evidence and optional registry configs.",
+      "author": {
+        "name": "huanghaitao"
+      },
+      "category": "development",
+      "source": "./",
+      "homepage": "https://github.com/buxiangshangban-h/service-call-graph-skill"
+    }
+  ]
+}

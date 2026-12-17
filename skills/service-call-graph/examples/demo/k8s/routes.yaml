@@ -1,0 +1,56 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: api-ingress
+  namespace: prod
+spec:
+  entryPoints: [web]
+  routes:
+    - match: (Host(`api.example.com`) || Host(`internal-api.example.com`)) && PathPrefix(`/orders`)
+      kind: Rule
+      services:
+        - name: order-service-svc
+          port: 80
+    - match: Host(`api.example.com`) && PathPrefix(`/users`)
+      kind: Rule
+      services:
+        - name: user-service-svc
+          port: 80
+    - match: Host(`internal-api.example.com`) && PathPrefix(`/pay`)
+      kind: Rule
+      services:
+        - name: payment-service-svc
+          port: 80
+---
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
+  name: user-gateway
+  namespace: prod
+spec:
+  http:
+    - name: rule
+      match:
+        hosts: ["gateway.example.com"]
+        paths: ["/users/*"]
+      backends:
+        - serviceName: user-service
+          servicePort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: admin-ingress
+  namespace: prod
+spec:
+  rules:
+    - host: admin.example.com
+      http:
+        paths:
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: admin-service
+                port:
+                  number: 80

@@ -1,0 +1,31 @@
+title: "示例微服务调用关系图"
+subtitle: "只读解析示例路由配置与 5 个示例仓库 · 未访问集群或生产环境"
+scope_label: "生产环境"
+group_label: "业务域"
+discovery_label: "服务发现"
+output: "./out"
+routes:
+  include:
+    - "k8s/**/*.yaml"
+  strip_service_suffixes: ["-svc"]
+repos:
+  root: "./repos"
+services:
+  aliases:
+    user-svc: user-service
+groups:
+  order-service: 订单业务域
+  user-service: 用户业务域
+  payment-service: 支付业务域
+  admin-service: 管理后台
+  notification-worker: 消息通知
+filters:
+  ignore_host_regex:
+    - "^(dev|test|pre)[.-]"
+    - "^localhost$"
+    - "^127\\.0\\.0\\.1$"
+notes:
+  - "调用方式：服务发现（Feign 声明 / API jar 依赖）与经网关 HTTP（显式 URL 按入口路由 域名 + 最长路径前缀 反查）。"
+  - "仅统计配置指定的生产范围；dev/test/pre 地址已过滤。"
+limitations:
+  - "静态解析结果，非运行时流量；未覆盖 MQ、DB、缓存依赖。"
